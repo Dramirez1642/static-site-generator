@@ -51,7 +51,7 @@ class LeafNode(HTMLNode):
         return element
     
     def __repr__(self):
-        print(f"LeafNode ({self.tag}, {self.value}, {self.props}")
+        f"LeafNode ({self.tag}, {self.value}, {self.props}"
     
 
 class ParentNode(HTMLNode):

@@ -1,24 +1,12 @@
-class Shape:
-    def __init__(self, kind, size):
-        self.kind = kind
-        self.size = size
+import inline_markdown
+from textnode import TextType
+from textnode import TextNode
 
-from enum import Enum
+link_node = TextNode("This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)", TextType.TEXT,)
+image_node = TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",TextType.TEXT,)
 
-class ShapeType(Enum):
-    CIRCLE = "circle"
-    SQUARE = "square"
+link_nodes = inline_markdown.split_nodes_link([link_node])
+image_nodes = inline_markdown.split_nodes_image([image_node])
 
-areas = {
-    ShapeType.CIRCLE: lambda x: 3.14*((x/2)**2),
-    ShapeType.SQUARE: lambda x: x**2
-}
-
-def get_area(shape):
-    return areas[shape.kind](shape.size)
-
-my_square = Shape(ShapeType.SQUARE, 2)
-my_circle = Shape(ShapeType.CIRCLE, 2)
-
-print(get_area(my_circle))
-print(get_area(my_square))
+print(link_nodes)
+print(image_nodes)

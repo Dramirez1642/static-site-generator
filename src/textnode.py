@@ -34,7 +34,7 @@ class TextNode:
         return False
 
     def __repr__(self):
-        print(f"TextNode({self.text}, {self.text_type}, {self.url})")
+        return f"TextNode({self.text}, {self.text_type}, {self.url})"
 
 def text_node_to_html_node(text_node: TextNode) -> LeafNode:
     return text_map[text_node.text_type](text_node)

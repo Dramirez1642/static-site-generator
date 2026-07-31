@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 import unittest
-from inline_markdown import extract_markdown_images, extract_markdown_links, split_nodes_delimiter
+from inline_markdown import extract_markdown_images, extract_markdown_links, split_nodes_delimiter, split_nodes_image, split_nodes_link
 from textnode import TextNode, TextType
 
 
@@ -146,3 +146,144 @@ class TestExtractMarkdown(unittest.TestCase):
         expected_links = [("Google", "https://www.google.com")]
         self.assertEqual(extract_markdown_images(text), expected_images)
         self.assertEqual(extract_markdown_links(text), expected_links)
+
+class TestSplitNodes(unittest.TestCase):
+    def test_split_nodes_image(self):
+        image_node = TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+            TextNode(" and another ", TextType.TEXT),
+            TextNode("second image", TextType.IMAGE, "https://i.imgur.com/3elNhQu.png")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_link(self):
+        link_node = TextNode("This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with a link ", TextType.TEXT),
+            TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+            TextNode(" and ", TextType.TEXT),
+            TextNode("to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_links_with_only_images(self):
+        link_node = TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_images_with_only_links(self):
+        image_node = TextNode("This is text with a [Google](https://www.google.com) link and a [GitHub](https://www.github.com) link", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with a [Google](https://www.google.com) link and a [GitHub](https://www.github.com) link", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_images_with_no_images(self):
+        image_node = TextNode("This is text with no images", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with no images", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_links_with_no_links(self):
+        link_node = TextNode("This is text with no links", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with no links", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_images_with_image_at_end(self):
+        image_node = TextNode("This is text with an ![image](https://i.imgur.com/zjjcJKZ.png)", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png")
+        ]
+        self.assertEqual(result, node_split)
+    def test_split_nodes_links_with_link_at_end(self):
+        link_node = TextNode("This is text with a link to [Google](https://www.google.com)", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with a link to ", TextType.TEXT),
+            TextNode("Google", TextType.LINK, "https://www.google.com")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_images_adjacent_no_space(self):
+        image_node = TextNode("This is text with an ![image](https://i.imgur.com/123456.png)![image](https://i.imgur.com/ABCDXYZ.png)", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/123456.png"),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/ABCDXYZ.png")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_images_adjacent_space(self):
+        image_node = TextNode("This is text with an ![image](https://i.imgur.com/123456.png) ![image](https://i.imgur.com/ABCDXYZ.png)", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("This is text with an ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/123456.png"),
+            TextNode(" ", TextType.TEXT),
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/ABCDXYZ.png")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_links_adjacent_no_space(self):
+        link_node = TextNode("This is text with a link to [Google](https://www.google.com)[GitHub](https://www.github.com)", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with a link to ", TextType.TEXT),
+            TextNode("Google", TextType.LINK, "https://www.google.com"),
+            TextNode("GitHub", TextType.LINK, "https://www.github.com")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_links_adjacent_space(self):
+        link_node = TextNode("This is text with a link to [Google](https://www.google.com) [GitHub](https://www.github.com)", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("This is text with a link to ", TextType.TEXT),
+            TextNode("Google", TextType.LINK, "https://www.google.com"),
+            TextNode(" ", TextType.TEXT),
+            TextNode("GitHub", TextType.LINK, "https://www.github.com")
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_image_at_beginning(self):
+        image_node = TextNode("![image](https://i.imgur.com/zjjcJKZ.png) is at the beginning", TextType.TEXT)
+        result = split_nodes_image([image_node])
+        node_split = [
+            TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+            TextNode(" is at the beginning", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_split_nodes_link_at_beginning(self):
+        link_node = TextNode("[Google](https://www.google.com) is at the beginning", TextType.TEXT)
+        result = split_nodes_link([link_node])
+        node_split = [
+            TextNode("Google", TextType.LINK, "https://www.google.com"),
+            TextNode(" is at the beginning", TextType.TEXT)
+        ]
+        self.assertEqual(result, node_split)
+
+    def test_non_text_node(self):
+        bold_node = TextNode("[Docs](https://docs.example)", TextType.BOLD)
+        result = split_nodes_link([bold_node])
+        node_split = [
+            TextNode("[Docs](https://docs.example)", TextType.BOLD)
+        ]
+        self.assertEqual(result, node_split)
+

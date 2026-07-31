@@ -47,3 +47,49 @@ def extract_markdown_links(text):
 
     matches = re.findall(r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)", text)
     return matches
+
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    nodes = []
+    for old_node in old_nodes:
+        if old_node.text_type != TextType.TEXT:
+            nodes.append(old_node)
+            continue
+        props = extract_markdown_images(old_node.text)
+        if not props:
+            nodes.append(old_node)
+            continue
+        for prop in props:
+            link_text, url = prop
+            str_delim = f"![{link_text}]({url})"
+            parts = old_node.text.split(str_delim, 1)
+            if parts[0] != "":
+                nodes.append(TextNode(parts[0], TextType.TEXT))
+            nodes.append(TextNode(link_text, TextType.IMAGE, url))
+            
+            old_node = TextNode(parts[1], TextType.TEXT)
+        if old_node.text != "":
+            nodes.append(old_node)
+    return nodes
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    nodes = []
+    for old_node in old_nodes:
+        if old_node.text_type != TextType.TEXT:
+            nodes.append(old_node)
+            continue
+        props = extract_markdown_links(old_node.text)
+        if not props:
+            nodes.append(old_node)
+            continue
+        for prop in props:
+            link_text, url = prop
+            str_delim = f"[{link_text}]({url})"
+            parts = old_node.text.split(str_delim, 1)
+            if parts[0] != "":
+                nodes.append(TextNode(parts[0], TextType.TEXT))
+            nodes.append(TextNode(link_text, TextType.LINK, url))
+
+            old_node = TextNode(parts[1], TextType.TEXT)
+        if old_node.text != "":
+            nodes.append(old_node)
+    return nodes
