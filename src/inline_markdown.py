@@ -93,3 +93,30 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
         if old_node.text != "":
             nodes.append(old_node)
     return nodes
+
+
+def text_to_textnodes(text):
+    """Converts a string of text into a list of TextNode objects, handling markdown formatting.
+
+    Args:
+        text (str): The input text to be converted.
+
+    Returns:
+        list[TextNode]: A list of TextNode objects representing the parsed text.
+    """
+    delimiters = [
+        ("**", TextType.BOLD),
+        ("_", TextType.ITALIC),
+        ("`", TextType.CODE),
+    ]
+
+    nodes = [TextNode(text, TextType.TEXT)]
+
+    # Remove links and images first to avoid splitting them incorrectly
+    nodes = split_nodes_image(nodes)
+    nodes = split_nodes_link(nodes)
+    # Then loop over and split based on the delimiters
+    for delimiter, text_type in delimiters:
+        nodes = split_nodes_delimiter(nodes, delimiter, text_type)
+
+    return nodes
