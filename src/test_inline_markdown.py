@@ -5,7 +5,7 @@ from inline_markdown import extract_markdown_images, extract_markdown_links, \
 from textnode import TextNode, TextType
 
 
-class testSplitNodesDelimiter(unittest.TestCase):
+class TestSplitNodesDelimiter(unittest.TestCase):
     def test_split_bold_delimiter(self):
         node = TextNode("This is a **bold** text", TextType.TEXT)
         result = split_nodes_delimiter([node], "**", TextType.BOLD)
@@ -288,7 +288,7 @@ class TestSplitNodes(unittest.TestCase):
         ]
         self.assertEqual(result, node_split)
 
-class testTextToTextNodes(unittest.TestCase):
+class TestTextToTextNodes(unittest.TestCase):
     def test_plain_string(self):
         text = "This is a plain string with no formatting."
         result = text_to_textnodes(text)
